@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliability roadmap</title>
+<meta name="description" content="An editable reliability roadmap: what to fix, in what order, and what each step depends on. Sample data for a made-up live scores service.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f5b916' d='M0 0h16v5H0z'/%3E%3Cpath fill='%2386b8ff' d='M0 5h16v6H0z'/%3E%3Cpath fill='%23ff9478' d='M0 11h16v5H0z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#000,#f5f5f3);--soft:light-dark(#555,#b3b3b0);--rule:light-dark(#c9c9c6,#444);--card:light-dark(#fff,#1d1d1c);--red:light-dark(#b3261e,#ff9b91);--c:#b9c0c7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:800;font-stretch:115%;overflow-wrap:anywhere}
+header{padding:18px 20px 14px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+header p{color:var(--soft);max-width:68ch;margin-top:6px;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);border-radius:4px;cursor:pointer;font-weight:600;font-size:15px}
+button:hover:not(:disabled){background:light-dark(#ececea,#333)}
+button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--ink);color:var(--bg)}button.main:hover:not(:disabled){background:light-dark(#333,#cfcfcb)}
+button.bad{border-color:var(--red);color:var(--red)}
+input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid light-dark(#85857f,#777);border-radius:4px;background:var(--card)}
+textarea{resize:vertical;display:block}
+:focus-visible{outline:3px solid light-dark(#0050d8,#8ab8ff);outline-offset:2px}
+#q{width:190px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.check input{width:18px;min-height:18px;height:18px;accent-color:var(--ink)}
+#status{padding:9px 20px;border-top:1px solid var(--rule);font-size:14px;color:var(--soft);min-height:40px}
+#status.err{color:var(--red);font-weight:600}
+main{flex:1;min-height:0;display:flex;border-top:1px solid var(--ink)}
+#map{flex:1;overflow:auto;position:relative}
+#canvas{position:relative;width:calc(var(--n)*276px - 16px);min-width:100%}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(220px,1fr));column-gap:56px;padding-inline:20px}
+#heads{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ink);padding-block:6px}
+#heads .ph,.track>button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:4px}
+#heads .ph{padding:6px 0}
+#heads .ph:focus-visible,.track>button:focus-visible{outline:3px solid light-dark(#0050d8,#8ab8ff);outline-offset:2px}
+.ph b,.track>button b{display:block;font-size:18px;font-weight:750;font-stretch:112%;line-height:1.2}
+.ph:hover b,.track>button:hover b{text-decoration:underline;text-underline-offset:3px}
+.ph span,.track>button span{font-size:14px;color:var(--soft)}
+.track{background:var(--band);--band:light-dark(var(--c),color-mix(in oklab,var(--c) 38%,#000));padding:14px 0 18px}
+.track>button{position:sticky;left:20px;margin:0 20px 10px;display:inline-block;z-index:3;max-width:min(560px,80vw)}
+.track>button span{color:light-dark(#1c1c1c,#e4e4e0)}
+.cell{display:flex;flex-direction:column;gap:10px;padding-bottom:4px;border-radius:6px}
+.cell.over{outline:3px dashed var(--ink);outline-offset:5px}
+.card{position:relative;z-index:2;background:var(--card);border-radius:6px;padding:10px 12px 11px;cursor:pointer;border:2px solid transparent;overflow-wrap:anywhere}
+.card:hover{border-color:var(--ink)}
+.card b{display:block;font-size:15.5px;line-height:1.25;font-weight:700}
+.card p{font-size:13.5px;line-height:1.35;color:var(--soft);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.card.on p{color:inherit}
+.card.dim{background:color-mix(in srgb,var(--card) 35%,var(--band))}.card.dim>*{opacity:.5}
+.card.drag{opacity:.4}
+.add{align-self:start;position:relative;z-index:2;background:none;border-color:transparent;font-size:14px;padding:0 10px}
+.add:hover:not(:disabled){background:var(--card);border-color:var(--ink)}
+#links{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+#links path{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.5}
+#links path.on{stroke-width:3;opacity:1}#links path.dim{opacity:.1}
+#links marker path{fill:var(--ink);stroke:none;opacity:1}
+#foot{padding:14px 20px 28px}
+#panel{width:380px;flex:none;border-left:1px solid var(--ink);overflow:auto;padding:16px 20px 32px;background:var(--bg)}
+#panel h2{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.15}
+#panel h3{font-size:16px;font-weight:750;margin:22px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{font-weight:400;font-size:16px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dep{border-top:1px solid var(--rule);padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.dep .go{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0;overflow-wrap:anywhere}
+.dep .go:focus-visible{outline:3px solid light-dark(#0050d8,#8ab8ff)}
+.dep input{grid-column:1/-1}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sw button{width:44px;padding:0;background:var(--c)!important;border-color:transparent}
+.sw button[aria-pressed=true]{border:4px solid var(--ink)}
+#empty{padding:clamp(28px,8vw,90px) 20px;max-width:620px}#empty h2{font-size:30px;line-height:1.1;font-weight:800;font-stretch:112%}#empty p{margin:10px 0 18px}
+@media(max-width:860px){
+ header{padding:14px 16px 10px}
+ #panel{position:fixed;inset:auto 0 0 0;width:auto;height:72%;z-index:20;border-left:0;border-top:3px solid var(--ink)}
+}
+@media(max-width:560px){header p{display:none}#q{width:130px}.check{display:none}.tools button{padding:0 11px}.row{column-gap:40px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Reliability roadmap</h1><p id="note"></p></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search items" aria-label="Search items">
+    <label class="check"><input id="showLinks" type="checkbox" checked>Show lines</label>
+    <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+    <button id="board">Board settings</button>
+    <button id="addItem" class="main">Add item</button>
+  </div>
+</header>
+<main>
+  <div id="map">
+    <div id="canvas" hidden><div id="heads"></div><svg id="links" aria-hidden="true"></svg><div id="tracks"></div><div id="foot" class="acts"><button id="addTrack">Add track</button><button id="addPhase">Add phase</button></div></div>
+    <div id="empty" hidden><h2>This board is empty</h2><p>Start with a few blank phases and tracks, or load the sample to see how it works.</p><div class="acts"><button id="blank" class="main">Start blank</button><button id="sample">Load sample</button></div></div>
+  </div>
+  <aside id="panel" hidden aria-label="Editor"></aside>
+</main>
+<div id="status" role="status">Loading…</div>
+
+<script type="application/json" id="example">
+{
+ "title": "Live scores reliability roadmap",
+ "note": "Sample data for a made-up hockey scores service. Click any item to edit it, or drag it somewhere else. Your changes stay in your browser.",
+ "phases": [
+  [
+   "today",
+   "Today",
+   "What goes wrong now"
+  ],
+  [
+   "preseason",
+   "Preseason",
+   "Fix before opening night"
+  ],
+  [
+   "season",
+   "Regular season",
+   "Build while games are on"
+  ],
+  [
+   "playoffs",
+   "Playoffs",
+   "Ready for the biggest nights"
+  ]
+ ],
+ "tracks": [
+  [
+   "scores",
+   "Fast, correct scores",
+   "Fans see the goal when it happens",
+   "marigold"
+  ],
+  [
+   "shipping",
+   "Safe releases",
+   "Change the app without breaking game night",
+   "sky"
+  ],
+  [
+   "incidents",
+   "Incident response",
+   "Hear about problems before fans do, and fix them quickly",
+   "coral"
+  ]
+ ],
+ "items": [
+  [
+   "score_lag",
+   "scores",
+   "today",
+   "Scores lag on busy nights",
+   "Goals show up to 90 seconds late on Saturdays.",
+   "Every page view reads the database\nSlowest when ten or more games overlap",
+   "speed",
+   []
+  ],
+  [
+   "one_feed",
+   "scores",
+   "today",
+   "One source for game data",
+   "When the league feed stops, every page goes stale.",
+   "Nothing on the page says the score is old",
+   "data",
+   []
+  ],
+  [
+   "fresh_target",
+   "scores",
+   "preseason",
+   "Set a freshness target",
+   "99.9% of goals appear within 10 seconds.",
+   "Measured from the league feed to the fan's screen\nReviewed every Monday",
+   "slo",
+   [
+    [
+     "score_lag",
+     "puts a number on it"
+    ]
+   ]
+  ],
+  [
+   "load_test",
+   "scores",
+   "preseason",
+   "Load test opening night",
+   "Replay last season's busiest night at triple the traffic.",
+   "Run it two weeks early, so there is time to fix what breaks",
+   "capacity",
+   [
+    [
+     "score_lag",
+     "finds the bottleneck"
+    ]
+   ]
+  ],
+  [
+   "score_cache",
+   "scores",
+   "season",
+   "Serve scores from a cache",
+   "Most page views never reach the database.",
+   "Expire entries when a goal is scored",
+   "speed, capacity",
+   [
+    [
+     "load_test",
+     "shows what to cache"
+    ],
+    [
+     "fresh_target",
+     "limits its age"
+    ]
+   ]
+  ],
+  [
+   "backup_feed",
+   "scores",
+   "season",
+   "Backup game feed",
+   "Switch sources when the main feed goes quiet.",
+   "Compare both feeds for a month before relying on it",
+   "data",
+   [
+    [
+     "one_feed",
+     "adds a second source"
+    ],
+    [
+     "fan_alerts",
+     "says when to switch"
+    ]
+   ]
+  ],
+  [
+   "never_stale",
+   "scores",
+   "playoffs",
+   "On target every playoff night",
+   "Every game meets the freshness target.",
+   "Tracked per game, not as a monthly average",
+   "goal",
+   [
+    [
+     "score_cache",
+     "handles the traffic"
+    ],
+    [
+     "backup_feed",
+     "covers feed outages"
+    ]
+   ]
+  ],
+  [
+   "frozen",
+   "shipping",
+   "today",
+   "No releases on game days",
+   "Fixes wait days because nobody trusts a deploy.",
+   "There are games five nights a week",
+   "releases",
+   []
+  ],
+  [
+   "hand_checks",
+   "shipping",
+   "today",
+   "Release checks by hand",
+   "Each release takes an afternoon of clicking.",
+   "Steps get skipped when people are busy",
+   "releases",
+   []
+  ],
+  [
+   "auto_checks",
+   "shipping",
+   "preseason",
+   "Automated release checks",
+   "Test the ten pages fans use most on every change.",
+   "Include one full replayed game",
+   "testing",
+   [
+    [
+     "hand_checks",
+     "replaces the clicking"
+    ]
+   ]
+  ],
+  [
+   "flags",
+   "shipping",
+   "preseason",
+   "Off switches for new features",
+   "Turn a feature off without a new release.",
+   "Remove each switch a month after launch",
+   "releases",
+   [
+    [
+     "frozen",
+     "lowers the risk"
+    ]
+   ]
+  ],
+  [
+   "gradual",
+   "shipping",
+   "season",
+   "Gradual rollouts",
+   "Start with 5% of fans and stop if scores slow down.",
+   "Expand over one evening of games",
+   "releases",
+   [
+    [
+     "auto_checks",
+     "catches the obvious"
+    ],
+    [
+     "flags",
+     "stops it quickly"
+    ],
+    [
+     "fresh_target",
+     "decides when to stop"
+    ]
+   ]
+  ],
+  [
+   "any_night",
+   "shipping",
+   "playoffs",
+   "Release on any night",
+   "Small, safe changes, even in the playoffs.",
+   "Measured by releases that need undoing",
+   "goal",
+   [
+    [
+     "gradual",
+     "limits the damage"
+    ]
+   ]
+  ],
+  [
+   "fans_first",
+   "incidents",
+   "today",
+   "Fans report outages first",
+   "Social media notices before the team does.",
+   "Alerts watch servers, not scores",
+   "alerts",
+   []
+  ],
+  [
+   "one_expert",
+   "incidents",
+   "today",
+   "One person knows the fix",
+   "Recovery waits for whoever built it.",
+   "No written steps for common failures",
+   "on-call",
+   []
+  ],
+  [
+   "fan_alerts",
+   "incidents",
+   "preseason",
+   "Alert on what fans see",
+   "Page someone when scores are late, not when a disk is busy.",
+   "Delete alerts nobody acted on last season",
+   "alerts",
+   [
+    [
+     "fans_first",
+     "gets there first"
+    ]
+   ]
+  ],
+  [
+   "runbooks",
+   "incidents",
+   "preseason",
+   "Steps for the top five failures",
+   "Short instructions anyone on call can follow.",
+   "Each one tested by someone who did not write it",
+   "on-call",
+   [
+    [
+     "one_expert",
+     "shares the knowledge"
+    ]
+   ]
+  ],
+  [
+   "rotation",
+   "incidents",
+   "season",
+   "Shared on-call rotation",
+   "Six people take turns, with a backup each night.",
+   "Quiet hours after a late game",
+   "on-call",
+   [
+    [
+     "runbooks",
+     "makes it fair"
+    ],
+    [
+     "fan_alerts",
+     "keeps pages useful"
+    ]
+   ]
+  ],
+  [
+   "drills",
+   "incidents",
+   "season",
+   "Practice outages",
+   "Break something on purpose during a quiet week.",
+   "Write down what surprised people",
+   "on-call",
+   [
+    [
+     "runbooks",
+     "tests the steps"
+    ]
+   ]
+  ],
+  [
+   "one_intermission",
+   "incidents",
+   "playoffs",
+   "Fixed within an intermission",
+   "Most incidents end in under 18 minutes.",
+   "Timed from the first late score",
+   "goal",
+   [
+    [
+     "rotation",
+     "someone is ready"
+    ],
+    [
+     "drills",
+     "builds the habit"
+    ],
+    [
+     "flags",
+     "undoes bad changes"
+    ]
+   ]
+  ]
+ ]
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COLORS={marigold:'#f5b916',sky:'#86b8ff',coral:'#ff9478',mint:'#86d6ac',lilac:'#c9abf7',pink:'#f5a5c9',lime:'#bfd63a',stone:'#b9c0c7'};
+const KEY='reliability-roadmap-v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let S={}, ready=false, open=null, dragging=null, stale=false, impText='';
+let past=[], future=[], lastKey=null;
+
+// ---- Reading the board. S maps "collection/id" to that document.
+const list=c=>Object.entries(S).filter(([p])=>p.startsWith(c+'/')).map(([p,d])=>({id:p.slice(c.length+1),...d})).sort((a,b)=>(a.order??0)-(b.order??0)||(a.id<b.id?-1:1));
+const item=id=>S['items/'+id];
+const needs=id=>(item(id)?.needs||[]).filter(n=>item(n.id));
+const unlocks=id=>list('items').filter(i=>(i.needs||[]).some(n=>n.id===id));
+function walk(id,next){const seen=new Set(),q=[id];while(q.length)for(const n of next(q.pop()))if(!seen.has(n)){seen.add(n);q.push(n)}return seen}
+const upstream=id=>walk(id,x=>needs(x).map(n=>n.id));
+const downstream=id=>walk(id,x=>unlocks(x).map(n=>n.id));
+
+// ---- Changing it. Each commit records before/after per document, so undo touches only what changed.
+function commit(changes,key){
+  const e={};
+  for(const [p,v] of Object.entries(changes)) if(JSON.stringify(S[p])!==JSON.stringify(v)) e[p]=[S[p],v];
+  if(!Object.keys(e).length) return;
+  if(key&&key===lastKey&&past.length){const l=past[past.length-1];for(const p in e) l[p]=[l[p]?l[p][0]:e[p][0],e[p][1]]}
+  else past.push(e);
+  if(past.length>200) past.shift();
+  lastKey=key||null; future=[]; apply(e,1);
+}
+function apply(e,i){for(const p in e){if(e[p][i]===undefined) delete S[p];else S[p]=e[p][i]} save(); draw()}
+function step(from,to,i){const e=from.pop();if(!e)return;to.push(e);lastKey=null;apply(e,i);drawPanel()}
+const patch=(p,f,key)=>commit({[p]:{...S[p],...f}},key);
+
+// ---- Saving, in this browser only
+function status(t,err){$('status').textContent=t;$('status').className=err?'err':''}
+const savedText=()=>'Changes are saved in this browser only';
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));status(savedText())}
+  catch{status('This browser is blocking storage. Copy the board from Board settings to keep it.',1)}
+}
+
+// ---- Drawing the board
+function draw(){
+  if(dragging){stale=true;return} stale=false;
+  const b=S['board/main']||{}, ph=list('phases'), tr=list('tracks'), it=list('items');
+  $('title').textContent=b.title||'Untitled roadmap';$('note').textContent=b.note||'';
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length;
+  const has=ph.length&&tr.length;
+  $('canvas').hidden=!has;$('empty').hidden=!ready||!!has;$('addItem').disabled=!has;$('board').disabled=!ready;
+  if(!has) return;
+  const f=document.activeElement, fk=$('canvas').contains(f)?f.dataset.k:null;
+  $('canvas').style.setProperty('--n',ph.length);
+  $('heads').className='row';
+  $('heads').innerHTML=ph.map(p=>`<button class="ph" data-k="phases/${esc(p.id)}" data-open="phases/${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(p.note)}</span></button>`).join('');
+  $('tracks').innerHTML=tr.map(t=>`<section class="track" style="--c:${COLORS[t.color]||COLORS.stone}"><button data-k="tracks/${esc(t.id)}" data-open="tracks/${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(t.note)}</span></button><div class="row">${ph.map(p=>
+    `<div class="cell" data-t="${esc(t.id)}" data-p="${esc(p.id)}">${it.filter(i=>i.track===t.id&&i.phase===p.id).map(i=>`<div class="card" role="button" tabindex="0" draggable="true" data-id="${esc(i.id)}" data-k="items/${esc(i.id)}" data-open="items/${esc(i.id)}"><b>${esc(i.title||'Untitled item')}</b>${i.text?`<p>${esc(i.text)}</p>`:''}</div>`).join('')}<button class="add" data-k="add/${esc(t.id)}/${esc(p.id)}" data-add aria-label="Add item to ${esc(t.name)}, ${esc(p.name)}">+ Add</button></div>`).join('')}</div></section>`).join('');
+  if(fk) [...$('canvas').querySelectorAll('[data-k]')].find(e=>e.dataset.k===fk)?.focus({preventScroll:true});
+  lines(); paint();
+}
+function lines(){
+  const c=$('canvas'); if(c.hidden) return;
+  const o=c.getBoundingClientRect(), box={};
+  c.querySelectorAll('.card').forEach(e=>{const r=e.getBoundingClientRect();box[e.dataset.id]={l:r.left-o.left,r:r.right-o.left,y:r.top-o.top+r.height/2}});
+  let h='<defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10z"/></marker></defs>';
+  for(const i of list('items')) for(const n of i.needs||[]){
+    const a=box[n.id], b=box[i.id]; if(!a||!b) continue;
+    const same=Math.abs(a.l-b.l)<4, d=Math.max(30,Math.abs(b.l-a.r)*.45);
+    h+=`<path marker-end="url(#tip)" data-a="${esc(n.id)}" data-b="${esc(i.id)}" d="${same?`M${a.r} ${a.y}C${a.r+24} ${a.y} ${b.r+24} ${b.y} ${b.r} ${b.y}`:`M${a.r} ${a.y}C${a.r+d} ${a.y} ${b.l-d} ${b.y} ${b.l} ${b.y}`}"/>`;
+  }
+  $('links').innerHTML=h;
+}
+function paint(){
+  const id=open?.startsWith('items/')?open.slice(6):null, q=$('q').value.trim().toLowerCase();
+  const chain=id&&item(id)?new Set([id,...upstream(id),...downstream(id)]):null;
+  const hit=i=>{const d=item(i);return !!d&&(!q||[d.title,d.text,d.details,d.tags].join(' ').toLowerCase().includes(q))};
+  const lit=i=>q?hit(i):!chain||chain.has(i);
+  document.querySelectorAll('.card').forEach(e=>{const i=e.dataset.id;e.classList.toggle('on',i===id);e.classList.toggle('dim',i!==id&&!lit(i))});
+  document.querySelectorAll('#links>path').forEach(e=>{const y=lit(e.dataset.a)&&lit(e.dataset.b);e.classList.toggle('on',!!chain&&!q&&y);e.classList.toggle('dim',(!!chain||!!q)&&!y)});
+  $('links').style.display=$('showLinks').checked?'':'none';
+  if(q&&ready){const n=list('items').filter(i=>hit(i.id)).length;status(n===1?'1 item matches':n+' items match')}
+}
+
+// ---- The editor panel
+const field=(k,label,v,rows)=>`<label class="f">${label}${rows?`<textarea id="f-${k}" data-f="${k}" rows="${rows}">${esc(v)}</textarea>`:`<input id="f-${k}" data-f="${k}" value="${esc(v)}" autocomplete="off">`}</label>`;
+const pick=(k,label,opts,v)=>`<label class="f">${label}<select id="f-${k}" data-f="${k}">${opts.map(o=>`<option value="${esc(o.id)}"${o.id===v?' selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`;
+const top=t=>`<div class="top"><h2>${t}</h2><button data-do="close">Close</button></div>`;
+const count=n=>n===1?'its 1 item':`its ${n} items`;
+function show(p){open=p;drawPanel();paint()}
+function drawPanel(){
+  const P=$('panel'); let h='';
+  if(open&&open!=='settings'&&!S[open]) open=null;
+  P.hidden=!open; if(!open){paint();return requestAnimationFrame(lines2)}
+  const [c,id]=open.split('/'), d=S[open];
+  if(open==='settings'){
+    const b=S['board/main']||{};
+    h=top('Board settings')+field('title','Name',b.title)+field('note','Description',b.note,3)
+    +`<h3>Copy this board</h3><p class="hint">Copies everything as JSON, to back up or to paste into another board.</p><div class="acts"><button data-do="copy">Copy board</button></div><textarea id="out" rows="4" readonly hidden aria-label="Board as JSON"></textarea>
+    <h3>Replace this board</h3><p class="hint">Paste JSON copied from here. You can undo this.</p><label class="f">Board JSON<textarea id="imp" rows="5">${esc(impText)}</textarea></label><p id="impErr" class="hint" role="alert" style="color:var(--red)"></p><div class="acts"><button data-do="import">Replace board</button></div>
+    <h3>Start over</h3><div class="acts"><button data-do="sample">Reset to sample</button><button data-do="clear" class="bad">Clear board</button></div>`;
+  }else if(c==='items'){
+    const bad=new Set([id,...downstream(id),...needs(id).map(n=>n.id)]), pre=new Set([id,...upstream(id),...unlocks(id).map(n=>n.id)]);
+    const opts=x=>list('items').filter(i=>!x.has(i.id)).map(i=>`<option value="${esc(i.id)}">${esc(i.title||'Untitled item')}</option>`).join('');
+    h=top('Edit item')+field('title','Title',d.title)+field('text','Summary',d.text,2)+field('details','Details, one per line',d.details,4)+field('tags','Tags',d.tags)
+    +`<div class="two">${pick('phase','Phase',list('phases'),d.phase)}${pick('track','Track',list('tracks'),d.track)}</div>
+    <h3>Needs first</h3>${needs(id).map(n=>`<div class="dep"><button class="go" data-open="items/${esc(n.id)}">${esc(item(n.id).title||'Untitled item')}</button><button data-do="unneed" data-x="${esc(n.id)}">Remove</button><input id="why-${esc(n.id)}" data-why="${esc(n.id)}" value="${esc(n.label)}" placeholder="Why it is needed" aria-label="Why it is needed"></div>`).join('')}
+    <select id="addNeed" aria-label="Add an item this needs first"><option value="">Add an item this needs…</option>${opts(bad)}</select>
+    <h3>Unlocks</h3>${unlocks(id).map(n=>`<div class="dep"><button class="go" data-open="items/${esc(n.id)}">${esc(n.title||'Untitled item')}</button><button data-do="unlock" data-x="${esc(n.id)}">Remove</button></div>`).join('')}
+    <select id="addUnlock" aria-label="Add an item this unlocks"><option value="">Add an item this unlocks…</option>${opts(pre)}</select>
+    <div class="acts" style="margin-top:26px"><button data-do="up">Move up</button><button data-do="down">Move down</button><button data-do="dup">Duplicate</button><button data-do="del" class="bad">Delete item</button></div>`;
+  }else{
+    const t=c==='tracks', n=list('items').filter(i=>i[t?'track':'phase']===id).length, all=list(c), at=all.findIndex(x=>x.id===id), w=t?'track':'phase';
+    h=top('Edit '+w)+field('name','Name',d.name)+field('note','Description',d.note,2)
+    +(t?`<h3>Colour</h3><div class="sw">${Object.keys(COLORS).map(k=>`<button data-do="color" data-x="${k}" style="--c:${COLORS[k]}" aria-label="${k}" aria-pressed="${d.color===k}"></button>`).join('')}</div>`:'')
+    +`<div class="acts" style="margin-top:22px"><button data-do="prev"${at?'':' disabled'}>Move ${t?'up':'left'}</button><button data-do="next"${at<all.length-1?'':' disabled'}>Move ${t?'down':'right'}</button><button data-do="del" class="bad"${all.length<2?' disabled':''}>Delete ${w}${n?' and '+count(n):''}</button></div>`;
+  }
+  const y=P.dataset.at===open?P.scrollTop:0; P.dataset.at=open; P.innerHTML=h; P.scrollTop=y;
+  requestAnimationFrame(lines2);
+}
+const lines2=()=>{lines();paint()};
+
+// ---- Actions
+const lastOrder=(t,p)=>Math.max(0,...list('items').filter(i=>i.track===t&&i.phase===p).map(i=>i.order||0))+1;
+function newItem(t,p){
+  const id=uid();commit({['items/'+id]:{title:'New item',text:'',details:'',tags:'',track:t,phase:p,order:lastOrder(t,p),needs:[]}});
+  show('items/'+id);$('f-title').focus();$('f-title').select();
+  document.querySelector('.card.on')?.scrollIntoView({block:'center',inline:'center'});
+}
+function removeItems(ids){
+  const x={}, gone=new Set(ids);
+  for(const i of list('items')) if(gone.has(i.id)) x['items/'+i.id]=undefined;
+    else if((i.needs||[]).some(n=>gone.has(n.id))) x['items/'+i.id]={...item(i.id),needs:i.needs.filter(n=>!gone.has(n.id))};
+  return x;
+}
+function swap(c,id,by){const a=list(c),i=a.findIndex(x=>x.id===id),j=i+by;if(!a[j])return;[a[i],a[j]]=[a[j],a[i]];const x={};a.forEach((d,k)=>x[c+'/'+d.id]={...S[c+'/'+d.id],order:k+1});commit(x)}
+function replaceAll(next){const x={};for(const p in S)x[p]=undefined;commit({...x,...next})}
+function fromExample(){
+  const e=JSON.parse($('example').textContent), o={'board/main':{title:e.title,note:e.note}};
+  e.phases.forEach(([id,name,note],i)=>o['phases/'+id]={name,note,order:i+1});
+  e.tracks.forEach(([id,name,note,color],i)=>o['tracks/'+id]={name,note,color,order:i+1});
+  e.items.forEach(([id,track,phase,title,text,details,tags,n],i)=>o['items/'+id]={title,text,details,tags,track,phase,order:i+1,needs:n.map(([id,label])=>({id,label}))});
+  return o;
+}
+const blank=()=>({'board/main':{title:'Untitled roadmap',note:''},...Object.fromEntries(['Now','Next','Later'].map((name,i)=>['phases/'+uid(),{name,note:'',order:i+1}])),...Object.fromEntries(['First track','Second track'].map((name,i)=>['tracks/'+uid(),{name,note:'',color:Object.keys(COLORS)[i],order:i+1}]))});
+const exportText=()=>JSON.stringify({title:S['board/main']?.title||'',note:S['board/main']?.note||'',phases:list('phases'),tracks:list('tracks'),items:list('items')},null,2);
+function parseBoard(text){
+  let d;try{d=JSON.parse(text)}catch{throw Error('That is not valid JSON. Check that you copied all of it.')}
+  const s=v=>Array.isArray(v)?v.map(String).join('\n'):v==null?'':String(v);
+  const ph=d?.phases, tr=d?.tracks, it=d?.items;
+  if(![ph,tr,it].every(Array.isArray)||!ph.length||!tr.length) throw Error('The JSON needs phases, tracks and items, with at least one phase and one track.');
+  if(it.length>500) throw Error('That board has more than 500 items, which is too many for this page.');
+  const o={'board/main':{title:s(d.title)||'Imported roadmap',note:s(d.note)}}, P=new Map(),T=new Map(),I=new Map(),names=Object.keys(COLORS);
+  const mint=(m,x,w)=>{if(!x||x.id==null||m.has(String(x.id)))throw Error(`Every ${w} needs its own id.`);const id=uid();m.set(String(x.id),id);return id};
+  ph.forEach((x,i)=>o['phases/'+mint(P,x,'phase')]={name:s(x.name),note:s(x.note),order:i+1});
+  tr.forEach((x,i)=>o['tracks/'+mint(T,x,'track')]={name:s(x.name),note:s(x.note),color:COLORS[x.color]?x.color:names[i%names.length],order:i+1});
+  it.forEach(x=>mint(I,x,'item'));
+  const by=new Map(it.map(x=>[String(x.id),(Array.isArray(x.needs)?x.needs:[]).map(n=>({id:String(n?.id),label:s(n?.label)}))]));
+  it.forEach((x,i)=>{
+    const p=P.get(String(x.phase)), t=T.get(String(x.track));
+    if(!p||!t) throw Error(`"${s(x.title)||x.id}" points to a phase or track that is not in the JSON.`);
+    const seen=new Set();
+    o['items/'+I.get(String(x.id))]={title:s(x.title),text:s(x.text),details:s(x.details),tags:Array.isArray(x.tags)?x.tags.join(', '):s(x.tags),phase:p,track:t,order:i+1,
+      needs:by.get(String(x.id)).filter(n=>I.has(n.id)&&n.id!==String(x.id)&&!seen.has(n.id)&&seen.add(n.id)).map(n=>({id:I.get(n.id),label:n.label}))};
+  });
+  return o;
+}
+const load=o=>{replaceAll(o);open=null;drawPanel();$('map').scrollTo(0,0)};
+async function act(b){
+  const a=b.dataset.do, x=b.dataset.x, [c,id]=(open||'').split('/'), d=S[open];
+  if(a==='close') show(null);
+  else if(a==='copy'){try{await navigator.clipboard.writeText(exportText());b.textContent='Copied'}catch{const o=$('out');o.hidden=false;o.value=exportText();o.select()}}
+  else if(a==='import'){try{const o=parseBoard($('imp').value);impText='';load(o)}catch(e){$('impErr').textContent=e.message}}
+  else if(a==='sample') load(fromExample());
+  else if(a==='clear') load({});
+  else if(a==='color'){patch(open,{color:x});drawPanel()}
+  else if(a==='prev'||a==='next'){swap(c,id,a==='prev'?-1:1);drawPanel()}
+  else if(a==='unneed'){patch(open,{needs:d.needs.filter(n=>n.id!==x)});drawPanel()}
+  else if(a==='unlock'){patch('items/'+x,{needs:item(x).needs.filter(n=>n.id!==id)});drawPanel()}
+  else if(a==='dup'){const n=uid();commit({['items/'+n]:{...d,title:d.title+' copy',order:lastOrder(d.track,d.phase)}});show('items/'+n)}
+  else if(a==='up'||a==='down'){
+    const cell=list('items').filter(i=>i.track===d.track&&i.phase===d.phase), i=cell.findIndex(y=>y.id===id), j=i+(a==='up'?-1:1);
+    if(cell[j]) place(id,d.track,d.phase,j);
+  }else if(a==='del'){
+    const ids=c==='items'?[id]:list('items').filter(i=>i[c==='tracks'?'track':'phase']===id).map(i=>i.id);
+    commit({...removeItems(ids),[open]:undefined});open=null;drawPanel();
+  }
+}
+function place(id,t,p,at){
+  const cell=list('items').filter(i=>i.track===t&&i.phase===p&&i.id!==id).map(i=>i.id);cell.splice(at,0,id);
+  const x={};cell.forEach((i,k)=>x['items/'+i]={...item(i),order:k+1,...(i===id?{track:t,phase:p}:{})});commit(x);
+}
+
+// ---- Events
+$('panel').addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.f;
+  if(t.id==='imp'){impText=t.value;return}
+  if(t.dataset.why) return patch(open,{needs:S[open].needs.map(n=>n.id===t.dataset.why?{...n,label:t.value}:n)},open+'why'+t.dataset.why);
+  if(!k) return;
+  const p=open==='settings'?'board/main':open;
+  if(k==='phase'||k==='track') patch(p,{[k]:t.value,order:lastOrder(k==='track'?t.value:S[p].track,k==='phase'?t.value:S[p].phase)});
+  else patch(p,{[k]:t.value},p+k);
+});
+$('panel').addEventListener('focusout',()=>lastKey=null);
+$('panel').addEventListener('change',e=>{
+  const v=e.target.value, id=open?.slice(6); if(!v) return;
+  if(e.target.id==='addNeed') patch(open,{needs:[...needs(id),{id:v,label:''}]});
+  else if(e.target.id==='addUnlock') patch('items/'+v,{needs:[...needs(v),{id,label:''}]});
+  else return;
+  drawPanel();
+});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'), a=e.target.closest('[data-do]'), n=e.target.closest('[data-add]');
+  if(a) act(a);
+  else if(n){const c=n.parentElement;newItem(c.dataset.t,c.dataset.p)}
+  else if(o) show(open===o.dataset.open?null:o.dataset.open);
+  else if(e.target.id==='addPhase'){const id='phases/'+uid();commit({[id]:{name:'New phase',note:'',order:Math.max(...list('phases').map(p=>p.order||0))+1}});show(id);$('f-name').select();$('map').scrollLeft=1e6}
+});
+$('addTrack').onclick=()=>{const id='tracks/'+uid(),used=list('tracks').map(t=>t.color);commit({[id]:{name:'New track',note:'',color:Object.keys(COLORS).find(k=>!used.includes(k))||'stone',order:Math.max(...list('tracks').map(p=>p.order||0))+1}});show(id);$('f-name').select()};
+$('addItem').onclick=()=>{const d=open?.startsWith('items/')&&S[open];newItem(d?d.track:list('tracks')[0].id,d?d.phase:list('phases')[0].id)};
+$('board').onclick=()=>show(open==='settings'?null:'settings');
+$('undo').onclick=()=>step(past,future,0);$('redo').onclick=()=>step(future,past,1);
+$('blank').onclick=()=>load(blank());$('sample').onclick=()=>load(fromExample());
+$('q').oninput=()=>{paint();if(!$('q').value.trim())status(savedText())};$('showLinks').onchange=paint;
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}
+  else if(e.key==='Escape'&&open) show(null);
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();e.shiftKey?step(future,past,1):step(past,future,0)}
+});
+const M=$('canvas'), cellOf=e=>e.target.closest('.cell'), clear=()=>document.querySelectorAll('.over').forEach(c=>c.classList.remove('over'));
+M.addEventListener('dragstart',e=>{const c=e.target.closest?.('.card');if(!c)return;dragging=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragging)});
+M.addEventListener('dragover',e=>{const c=cellOf(e);if(!dragging||!c)return;e.preventDefault();if(!c.classList.contains('over')){clear();c.classList.add('over')}});
+M.addEventListener('drop',e=>{
+  const c=cellOf(e), id=dragging; if(!id||!c) return; e.preventDefault(); dragging=null; clear();
+  if(!item(id)) return draw();
+  const at=[...c.querySelectorAll('.card')].filter(x=>x.dataset.id!==id&&x.getBoundingClientRect().top+x.offsetHeight/2<e.clientY).length;
+  place(id,c.dataset.t,c.dataset.p,at);draw();if(open==='items/'+id)drawPanel();
+});
+M.addEventListener('dragend',()=>{dragging=null;clear();document.querySelector('.drag')?.classList.remove('drag');if(stale)draw()});
+const ro=new ResizeObserver(lines2);ro.observe(M);document.fonts?.ready.then(lines2);
+
+// ---- Start with this browser's saved board, or the sample
+let kept=null;try{kept=JSON.parse(localStorage.getItem(KEY))}catch{}
+S=kept||fromExample();ready=true;draw();status(savedText());
+}
+</script>
+</body>
+</html>
