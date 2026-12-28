@@ -2,7 +2,7 @@
 
 An editable north star roadmap for a reliability program: where it should end up, what to fix first, and what each step depends on.
 
-**Live demo:** https://connormesec.github.io/reliability-roadmap/
+**Live demo:** https://connormesec.github.io/north-star-roadmap/
 
 The sample is a made-up hockey scores service. Phases run left to right, from now to later, much later and the north star. Tracks run top to bottom, and lines show what each item needs first. Select an item to see everything it depends on and everything it unlocks.
 
