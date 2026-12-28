@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reliability roadmap</title>
-<meta name="description" content="An editable reliability roadmap: what to fix, in what order, and what each step depends on. Sample data for a made-up live scores service.">
+<title>North star roadmap</title>
+<meta name="description" content="An editable north star roadmap for a reliability program: what to fix, in what order, and what each step depends on. Sample data for a made-up live scores service.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f5b916' d='M0 0h16v5H0z'/%3E%3Cpath fill='%2386b8ff' d='M0 5h16v6H0z'/%3E%3Cpath fill='%23ff9478' d='M0 11h16v5H0z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
 </head>
 <body>
 <header>
-  <div><h1 id="title">Reliability roadmap</h1><p id="note"></p></div>
+  <div><h1 id="title">North star roadmap</h1><p id="note"></p></div>
   <div class="tools">
     <input id="q" type="search" placeholder="Search items" aria-label="Search items">
     <label class="check"><input id="showLinks" type="checkbox" checked>Show lines</label>
@@ -109,28 +109,28 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
 
 <script type="application/json" id="example">
 {
- "title": "Live scores reliability roadmap",
+ "title": "Live scores north star roadmap",
  "note": "Sample data for a made-up hockey scores service. Click any item to edit it, or drag it somewhere else. Your changes stay in your browser.",
  "phases": [
   [
-   "today",
-   "Today",
-   "What goes wrong now"
+   "now",
+   "Now",
+   "What goes wrong today"
   ],
   [
-   "preseason",
-   "Preseason",
-   "Fix before opening night"
+   "later",
+   "Later",
+   "Fix the basics first"
   ],
   [
-   "season",
-   "Regular season",
-   "Build while games are on"
+   "much_later",
+   "Much later",
+   "Build on those basics"
   ],
   [
-   "playoffs",
-   "Playoffs",
-   "Ready for the biggest nights"
+   "north_star",
+   "North star",
+   "Where we want to end up"
   ]
  ],
  "tracks": [
@@ -157,7 +157,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "score_lag",
    "scores",
-   "today",
+   "now",
    "Scores lag on busy nights",
    "Goals show up to 90 seconds late on Saturdays.",
    "Every page view reads the database\nSlowest when ten or more games overlap",
@@ -167,7 +167,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "one_feed",
    "scores",
-   "today",
+   "now",
    "One source for game data",
    "When the league feed stops, every page goes stale.",
    "Nothing on the page says the score is old",
@@ -177,7 +177,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "fresh_target",
    "scores",
-   "preseason",
+   "later",
    "Set a freshness target",
    "99.9% of goals appear within 10 seconds.",
    "Measured from the league feed to the fan's screen\nReviewed every Monday",
@@ -192,7 +192,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "load_test",
    "scores",
-   "preseason",
+   "later",
    "Load test opening night",
    "Replay last season's busiest night at triple the traffic.",
    "Run it two weeks early, so there is time to fix what breaks",
@@ -207,7 +207,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "score_cache",
    "scores",
-   "season",
+   "much_later",
    "Serve scores from a cache",
    "Most page views never reach the database.",
    "Expire entries when a goal is scored",
@@ -226,7 +226,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "backup_feed",
    "scores",
-   "season",
+   "much_later",
    "Backup game feed",
    "Switch sources when the main feed goes quiet.",
    "Compare both feeds for a month before relying on it",
@@ -245,8 +245,8 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "never_stale",
    "scores",
-   "playoffs",
-   "On target every playoff night",
+   "north_star",
+   "On target every game night",
    "Every game meets the freshness target.",
    "Tracked per game, not as a monthly average",
    "goal",
@@ -264,7 +264,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "frozen",
    "shipping",
-   "today",
+   "now",
    "No releases on game days",
    "Fixes wait days because nobody trusts a deploy.",
    "There are games five nights a week",
@@ -274,7 +274,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "hand_checks",
    "shipping",
-   "today",
+   "now",
    "Release checks by hand",
    "Each release takes an afternoon of clicking.",
    "Steps get skipped when people are busy",
@@ -284,7 +284,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "auto_checks",
    "shipping",
-   "preseason",
+   "later",
    "Automated release checks",
    "Test the ten pages fans use most on every change.",
    "Include one full replayed game",
@@ -299,7 +299,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "flags",
    "shipping",
-   "preseason",
+   "later",
    "Off switches for new features",
    "Turn a feature off without a new release.",
    "Remove each switch a month after launch",
@@ -314,7 +314,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "gradual",
    "shipping",
-   "season",
+   "much_later",
    "Gradual rollouts",
    "Start with 5% of fans and stop if scores slow down.",
    "Expand over one evening of games",
@@ -337,7 +337,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "any_night",
    "shipping",
-   "playoffs",
+   "north_star",
    "Release on any night",
    "Small, safe changes, even in the playoffs.",
    "Measured by releases that need undoing",
@@ -352,7 +352,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "fans_first",
    "incidents",
-   "today",
+   "now",
    "Fans report outages first",
    "Social media notices before the team does.",
    "Alerts watch servers, not scores",
@@ -362,7 +362,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "one_expert",
    "incidents",
-   "today",
+   "now",
    "One person knows the fix",
    "Recovery waits for whoever built it.",
    "No written steps for common failures",
@@ -372,7 +372,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "fan_alerts",
    "incidents",
-   "preseason",
+   "later",
    "Alert on what fans see",
    "Page someone when scores are late, not when a disk is busy.",
    "Delete alerts nobody acted on last season",
@@ -387,7 +387,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "runbooks",
    "incidents",
-   "preseason",
+   "later",
    "Steps for the top five failures",
    "Short instructions anyone on call can follow.",
    "Each one tested by someone who did not write it",
@@ -402,7 +402,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "rotation",
    "incidents",
-   "season",
+   "much_later",
    "Shared on-call rotation",
    "Six people take turns, with a backup each night.",
    "Quiet hours after a late game",
@@ -421,7 +421,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "drills",
    "incidents",
-   "season",
+   "much_later",
    "Practice outages",
    "Break something on purpose during a quiet week.",
    "Write down what surprised people",
@@ -436,7 +436,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-top:12px}label.f>*{f
   [
    "one_intermission",
    "incidents",
-   "playoffs",
+   "north_star",
    "Fixed within an intermission",
    "Most incidents end in under 18 minutes.",
    "Timed from the first late score",
@@ -601,7 +601,7 @@ function fromExample(){
   e.items.forEach(([id,track,phase,title,text,details,tags,n],i)=>o['items/'+id]={title,text,details,tags,track,phase,order:i+1,needs:n.map(([id,label])=>({id,label}))});
   return o;
 }
-const blank=()=>({'board/main':{title:'Untitled roadmap',note:''},...Object.fromEntries(['Now','Next','Later'].map((name,i)=>['phases/'+uid(),{name,note:'',order:i+1}])),...Object.fromEntries(['First track','Second track'].map((name,i)=>['tracks/'+uid(),{name,note:'',color:Object.keys(COLORS)[i],order:i+1}]))});
+const blank=()=>({'board/main':{title:'Untitled roadmap',note:''},...Object.fromEntries(['Now','Later','Much later','North star'].map((name,i)=>['phases/'+uid(),{name,note:'',order:i+1}])),...Object.fromEntries(['First track','Second track'].map((name,i)=>['tracks/'+uid(),{name,note:'',color:Object.keys(COLORS)[i],order:i+1}]))});
 const exportText=()=>JSON.stringify({title:S['board/main']?.title||'',note:S['board/main']?.note||'',phases:list('phases'),tracks:list('tracks'),items:list('items')},null,2);
 function parseBoard(text){
   let d;try{d=JSON.parse(text)}catch{throw Error('That is not valid JSON. Check that you copied all of it.')}
